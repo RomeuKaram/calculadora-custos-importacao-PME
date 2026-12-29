@@ -48,6 +48,20 @@ footer{max-width:980px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:#5
 <table id="resultado"><tr><td>Preencha os dados e clique em Calcular.</td><td></td></tr></table>
 </section>
 </main>
+
+<section style="max-width:980px;margin:0 auto 24px;">
+<h2>Avalie a ferramenta</h2>
+<p class="note">Testou? Sua avaliação ajuda a melhorar o método e pode ser citada, com sua autorização, como registro de uso.</p>
+<label>Seu nome</label><input id="f_nome" type="text" placeholder="Nome completo">
+<label>Perfil</label><input id="f_perfil" type="text" placeholder="Lojista, importador, estudante, professor, desenvolvedor...">
+<label>Empresa, loja ou turma (opcional)</label><input id="f_empresa" type="text">
+<label>Para que você usou o cálculo?</label><input id="f_uso" type="text" placeholder="Ex.: precificar produto importado, trabalho de aula, teste">
+<label>Utilidade, de 1 a 5</label><input id="f_nota" type="number" min="1" max="5" value="5">
+<label>O que funcionou e o que faltou?</label><input id="f_comentario" type="text">
+<label style="font-weight:400"><input id="f_autoriza" type="checkbox" style="width:auto"> Autorizo citar meu nome e esta avaliação como registro de uso da ferramenta.</label>
+<button onclick="enviarAvaliacao()">Enviar avaliação pelo WhatsApp</button>
+<button onclick="abrirIssue()" style="background:#fff;color:#1f3864;border:2px solid #1f3864">Registrar avaliação no GitHub</button>
+</section>
 <footer>Projeto de Romeu Ayres Karam Neto. Linha de trabalho: métodos de gestão financeira, importação e analytics para PMEs brasileiras de alimentos e varejo.</footer>
 <script>
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -86,6 +100,25 @@ function calcular(){
   `<tr class="${i>=8?'total':''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
 }
 calcular();
+</script>
+
+<script>
+function textoAvaliacao(){
+ const v=id=>document.getElementById(id).value.trim();
+ return `Avaliação da Calculadora de Custo de Importação para PMEs%0A`+
+ `Nome: ${encodeURIComponent(v('f_nome'))}%0A`+
+ `Perfil: ${encodeURIComponent(v('f_perfil'))}%0A`+
+ `Empresa/turma: ${encodeURIComponent(v('f_empresa'))}%0A`+
+ `Uso: ${encodeURIComponent(v('f_uso'))}%0A`+
+ `Utilidade (1 a 5): ${encodeURIComponent(v('f_nota'))}%0A`+
+ `Comentário: ${encodeURIComponent(v('f_comentario'))}%0A`+
+ `Autorizo citação: ${document.getElementById('f_autoriza').checked?'Sim':'Não'}`;
+}
+function enviarAvaliacao(){ window.open('https://wa.me/5542991121222?text='+textoAvaliacao(),'_blank'); }
+function abrirIssue(){
+ const body=decodeURIComponent(textoAvaliacao().replaceAll('%0A','\n'));
+ window.open('https://github.com/RomeuKaram/calculadora-custos-importacao-PME/issues/new?title='+encodeURIComponent('Avaliação de uso da ferramenta')+'&body='+encodeURIComponent(body),'_blank');
+}
 </script>
 </body>
 </html>
