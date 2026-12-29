@@ -114,7 +114,7 @@ function textoAvaliacao(){
  `Comentário: ${encodeURIComponent(v('f_comentario'))}%0A`+
  `Autorizo citação: ${document.getElementById('f_autoriza').checked?'Sim':'Não'}`;
 }
-function enviarAvaliacao(){ window.open('https://wa.me/5542991121222?text='+textoAvaliacao(),'_blank'); }
+function enviarAvaliacao(){ window.open('https://wa.me/5542999732449?text='+textoAvaliacao(),'_blank'); }
 function abrirIssue(){
  const body=decodeURIComponent(textoAvaliacao().replaceAll('%0A','\n'));
  window.open('https://github.com/RomeuKaram/calculadora-custos-importacao-PME/issues/new?title='+encodeURIComponent('Avaliação de uso da ferramenta')+'&body='+encodeURIComponent(body),'_blank');
