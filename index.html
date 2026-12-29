@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Custo Total de Importação para PMEs</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f6f9;color:#1c2733}
+header{background:#1f3864;color:#fff;padding:28px 20px}
+header h1{margin:0 0 8px;font-size:26px} header p{margin:0;opacity:.9;max-width:820px}
+main{max-width:980px;margin:24px auto;padding:0 16px 40px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+section{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9d2dd;border-radius:8px;font-size:15px}
+button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:8px;background:#1f3864;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px} td{padding:8px 4px;border-bottom:1px solid #e6ebf0} td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-weight:800;font-size:16px;color:#1f3864}
+.note{font-size:12px;color:#5b6774;line-height:1.5}
+footer{max-width:980px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:#5b6774}
+</style>
+</head>
+<body>
+<header>
+<h1>Calculadora de Custo Total de Importação para PMEs</h1>
+<p>Estime o custo landed por unidade e o preço de venda necessário para pequenas e médias empresas brasileiras que importam produtos para revenda em loja ou marketplace.</p>
+</header>
+<main>
+<section>
+<h2>Dados da operação</h2>
+<label>Quantidade de unidades</label><input id="qtd" type="number" value="500" min="1">
+<label>Preço unitário FOB (US$)</label><input id="fob" type="number" value="18" step="0.01">
+<label>Câmbio (R$/US$)</label><input id="cambio" type="number" value="5.40" step="0.01">
+<label>Frete internacional total (US$)</label><input id="frete" type="number" value="1800" step="0.01">
+<label>Seguro internacional total (US$)</label><input id="seguro" type="number" value="120" step="0.01">
+<label>Imposto de Importação, II (%)</label><input id="ii" type="number" value="16" step="0.1">
+<label>IPI (%)</label><input id="ipi" type="number" value="5" step="0.1">
+<label>PIS + COFINS importação (%)</label><input id="piscofins" type="number" value="11.75" step="0.01">
+<label>ICMS (%)</label><input id="icms" type="number" value="19" step="0.1">
+<label>Despesas aduaneiras e locais totais (R$)</label><input id="despesas" type="number" value="3500" step="0.01">
+<label>Margem desejada sobre o preço de venda (%)</label><input id="margem" type="number" value="35" step="0.1">
+<label>Taxa do marketplace / canal de venda (%)</label><input id="taxa" type="number" value="14" step="0.1">
+<button onclick="calcular()">Calcular</button>
+<p class="note">Ferramenta educacional de estimativa. Alíquotas variam por NCM, regime tributário e estado. Confirme sempre com despachante aduaneiro e contador antes de fechar uma importação.</p>
+</section>
+<section>
+<h2>Resultado</h2>
+<table id="resultado"><tr><td>Preencha os dados e clique em Calcular.</td><td></td></tr></table>
+</section>
+</main>
+<footer>Projeto de Romeu Ayres Karam Neto. Linha de trabalho: métodos de gestão financeira, importação e analytics para PMEs brasileiras de alimentos e varejo.</footer>
+<script>
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=id=>parseFloat(document.getElementById(id).value)||0;
+function calcular(){
+ const qtd=Math.max(num('qtd'),1), cambio=num('cambio');
+ const fobTotal=num('fob')*qtd;
+ const cifUSD=fobTotal+num('frete')+num('seguro');
+ const cif=cifUSD*cambio;
+ const ii=cif*num('ii')/100;
+ const ipi=(cif+ii)*num('ipi')/100;
+ const pisCofins=cif*num('piscofins')/100;
+ const baseICMS=(cif+ii+ipi+pisCofins+num('despesas'))/(1-num('icms')/100);
+ const icms=baseICMS*num('icms')/100;
+ const custoTotal=cif+ii+ipi+pisCofins+num('despesas')+icms;
+ const custoUnit=custoTotal/qtd;
+ const divisor=1-(num('margem')+num('taxa'))/100;
+ const preco=divisor>0?custoUnit/divisor:0;
+ const lucroUnit=preco*(num('margem')/100);
+ const rows=[
+  ['Valor FOB total',brl(fobTotal*cambio)],
+  ['Frete + seguro internacional',brl((num('frete')+num('seguro'))*cambio)],
+  ['Valor CIF',brl(cif)],
+  ['Imposto de Importação',brl(ii)],
+  ['IPI',brl(ipi)],
+  ['PIS + COFINS',brl(pisCofins)],
+  ['ICMS (por dentro)',brl(icms)],
+  ['Despesas aduaneiras e locais',brl(num('despesas'))],
+  ['Custo total da operação',brl(custoTotal)],
+  ['Custo landed por unidade',brl(custoUnit)],
+  ['Preço de venda sugerido',brl(preco)],
+  ['Margem bruta por unidade',brl(lucroUnit)],
+  ['Investimento total necessário',brl(custoTotal)]
+ ];
+ document.getElementById('resultado').innerHTML=rows.map((r,i)=>
+  `<tr class="${i>=8?'total':''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+calcular();
+</script>
+</body>
+</html>
